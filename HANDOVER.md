@@ -43,3 +43,12 @@ Proposed exact addition (NOT applied — needs per-pattern user confirmation):
 3. Any bounded monitor run, permanent external supervisor, or `send-keys` wrap-up prompt to sibling panes: fresh confirmation with exact text/command each time.
 
 Nothing in the managed panes was approved, injected, or killed while preparing this handover.
+
+## Continuation status — 2026-12-15 17:34 +03:30 (agent-executed, prepare-only confirmed by user)
+
+- Fresh inventory: tmux 2 context **165,470 tokens / 65%** (46% at 16:43 → 56% at 17:30 → 65% at 17:34) — rotate at the next break, before 75%. Sibling `0:0.0`: 119,995 tokens / 47%, `Goal paused` — still paused, no new tasks there until user rotates/resumes it.
+- Successor session `supervisor` created 17:31:42, verified `cmd=bash path=/home/hamid/tmux-supervisor` with `AGENTS.md` + this file present. Kilo not yet started there (user step).
+- Git repo: this directory on branch `main`, initial commit `ec4b27b` (11 files), clean tree, no remote configured. Clone-test to a fresh directory passed (files + script syntax OK). Master `/home/hamid/AGENTS.md` and this repo's copy were identical at commit time — keep in sync.
+- Repo sampler migration test (17:34:58–17:35:09): `scripts/monitor_tmux2.sh` with `TARGET=2` and local `LOG`/`SNAPDIR` env overrides — 6 samples, correct kilo PID 66000, clean STOP, runtime log/snaps correctly gitignored (repo stayed clean). Norm hash changed per sample because the pane was actively executing tools (contrast: static model-wait window at 16:41–16:43); `goal=1` flag is own-output pollution caveat, `tool_child` was the sampler's own shell.
+- Allowlist: `"tmux new-session *": "allow"` now present at `~/.config/kilo/kilo.jsonc:366` via the user's Allow-always approval during successor creation; no agent config edit was made. `tmux kill-session` still prompts.
+- Remaining user steps (exact): `tmux attach -t supervisor` → start Kilo there → confirm this handover → from successor shell `tmux kill-session -t 2`.
