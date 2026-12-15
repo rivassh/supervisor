@@ -1,0 +1,47 @@
+  ┃  [ ] Final verification and temporary-analysis report
+  ┃                                                                                                                               Monitor Kilo CLI tmux activities     █
+                                                                                                                                                                       ▀
+     → Read .local/share/kilo/plans/1797339217761-tmux2-temporary-analysis-plan.md  · auto-approved by your global config (
+       matched read `*`)                                                                                                          ▼ Context
+                                                                                                                                  100,782 tokens
+  ┃                                                                                                                               39% used
+  ┃  $ date -Is; echo "---PANES---"; tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} dead=#{pane_dead}       $0.00 spent
+  ┃  cmd=#{pane_current_command} title=#{pane_title} pid=#{pane_pid} path=#{pane_current_path}' 2>&1; echo "---OWN---"; echo
+  ┃  "TMUX=$TMUX"; tmux display-message -p '#{session_name}:#{window_index}.#{pane_index} #{pane_pid} #{pane_current_command}'    ▼ Token Usage
+  ┃  2>&1; echo "---OLD MONITOR---"; wc -l /tmp/kilo/tmux2-supervisor.log; ls /tmp/kilo/tmux2-snaps/*.txt 2>/dev/null | wc -l;    Input                        237,801
+  ┃  tail -n 3 /tmp/kilo/tmux2-supervisor.log; ps -o pid,ppid,stat,etime,pcpu,pmem,nlwp,cmd -p 25441 2>&1; pstree -p 20477        Output                        15,190
+  ┃  2>&1 | head -n 5                                                                                                             Reasoning                     14,849
+  ┃                                                                                                                               Cache read                 1,298,804
+  ┃  2026-12-15T16:35:26+03:30                                                                                                    Cache write                        0
+  ┃  ---PANES---                                                                                                                  Cache rate                     84.5%
+  ┃  0:0.0 dead=0 cmd=kilo title=Kilo CLI | Multiagent observation and reporting pid=16263 path=/home/hamid                       Generation speed            94.8 t/s
+  ┃  0:0.1 dead=0 cmd=kilo title=Kilo CLI | Greeting and task-wbs-nnn request pid=16450 path=/home/hamid/multiagent               Cost                           $0.00
+  ┃  0:0.2 dead=0 cmd=kilo title=Kilo CLI | Listing todo task-wbs items pid=16726 path=/home/hamid/multiagent2
+  ┃  0:0.3 dead=0 cmd=kilo title=Kilo CLI | Execute task-wbs-015 with gitops.sh pid=16558 path=/home/hamid/multiagent3            ▼ Models (1)
+  ┃  0:0.4 dead=0 cmd=kilo title=Kilo CLI | Review wbs-020 in start.prmt pid=16797 path=/home/hamid/multiagent4
+  ┃  2:0.0 dead=0 cmd=kilo title=Kilo CLI | Monitor Kilo CLI tmux activities pid=20477 path=/home/hamid                           Kilo Gateway
+  ┃  ---OWN---
+  ┃  TMUX=/tmp/tmux-1000/default,16262,2                                                                                            Model              Steps      Cost
+  ┃  …                                                                                                                            ▶ Muse Ember 1.1 (fr    33     $0.00
+  ┃
+  ┃  Click to expand                                                                                                              Code Indexing
+  ┃                                                                                                                               • Disabled
+                                                                                                                                  Automatic indexing is disabled in
+  ┃                                                                                                                               home and filesystem root directories.
+  ┃  ⠋ mkdir -p /tmp/kilo/tmux2-snaps-fixed && tmux capture-pane -t 2 -p > /tmp/kilo/tmux2-snaps-fixed/baseline-                  Open a project folder to enable
+  ┃    20261215T163526.txt && tmux capture-pane -t 2 -p -S -200 > /tmp/kilo/tmux2-snaps-fixed/baseline-scrollback-                indexing. File tools remain
+  ┃    20261215T163526.txt && cp /tmp/kilo/monitor_tmux2.sh /tmp/kilo/monitor_tmux2.sh.bak && ls -l /tmp/kilo/monitor_tmux2.      available.
+  ┃    sh.bak /tmp/kilo/tmux2-snaps-fixed/ && echo "oldlog_lines_before_stop=$(wc -l < /tmp/kilo/tmux2-supervisor.log)"
+  ┃                                                                                                                               Background Processes
+                                                                                                                                  ● tmux2 supervisor sampler (5s)
+     ⠋ List background processes                                                                                                  bash /tmp/kilo/monitor_tmux2.sh
+                                                                                                                                  PID: 26219
+     ▣  Code · Auto Free
+
+  ┃                                                                                                                               Balance
+  ┃                                                                                                                               • Personal credits               $0.00
+  ┃
+  ┃  Code  · Auto Free Kilo Gateway                                                                                               /~
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   ⬝⬝⬝⬝⬝⬝⬝⬝  esc interrupt                                                                       100.8K (39%)  ctrl+p commands    • Kilo 7.8.27
+

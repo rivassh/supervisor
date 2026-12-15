@@ -1,0 +1,47 @@
+  ┃
+  ┃  # Todos · Muse Ember 1.1 (free)                                                                                              Monitor Kilo CLI tmux activities     █
+  ┃                                                                                                                                                                    ▀
+  ┃  [✓] Re-baseline tmux 2 and record old monitor state
+  ┃  [✓] Fix monitor_tmux2.sh (backup, validation, normalised hash, bounded)                                                      ▼ Context
+  ┃  [✓] Validate sampler: syntax, dry-run, normalisation, offline replay                                                         116,178 tokens
+  ┃  [•] Stop old sampler, run bounded temporary analysis window                                                                  45% used
+  ┃  [ ] Analyse window + human manners, extend AGENTS.md minimally                                                               $0.00 spent
+  ┃  [ ] Final verification and temporary-analysis report
+  ┃                                                                                                                               ▼ Token Usage
+                                                                                                                                  Input                        254,656
+     $ Stop background process: bgp_279c4b2db001EM2TFVmPANAA2i (stopped)                                                          Output                        20,583
+                                                                                                                                  Reasoning                     17,619
+  ┃                                                                                                                               Cache read                 3,285,020
+  ┃  $ date -Is; echo "old_sampler_stopped_at_above"; wc -l /tmp/kilo/tmux2-supervisor.log; ls /tmp/kilo/tmux2-snaps/*.txt |      Cache write                        0
+  ┃  wc -l; ps -p 26219 -o pid,stat,cmd 2>&1 | head -3; pstree -p 20477 2>&1 | head -n 6; ls -l /tmp/kilo/tmux2-supervisor-       Cache rate                     92.8%
+  ┃  fixed.log 2>&1                                                                                                               Generation speed            65.8 t/s
+  ┃                                                                                                                               Cost                           $0.00
+  ┃  2026-12-15T16:40:57+03:30
+  ┃  old_sampler_stopped_at_above                                                                                                 ▼ Models (1)
+  ┃  196 /tmp/kilo/tmux2-supervisor.log
+  ┃  101                                                                                                                          Kilo Gateway
+  ┃      PID STAT CMD
+  ┃  bash(20477)---kilo(25441)-+-bash(43178)-+-head(43186)                                                                          Model              Steps      Cost
+  ┃                            |             `-pstree(43185)                                                                      ▶ Muse Ember 1.1 (fr    51     $0.00
+  ┃                            |-{kilo}(25450)
+  ┃                            |-{kilo}(25494)                                                                                    Code Indexing
+  ┃                            |-{kilo}(25495)                                                                                    • Disabled
+  ┃  …                                                                                                                            Automatic indexing is disabled in
+  ┃                                                                                                                               home and filesystem root directories.
+  ┃  Click to expand                                                                                                              Open a project folder to enable
+  ┃                                                                                                                               indexing. File tools remain
+                                                                                                                                  available.
+     Old sampler stopped cleanly at 16:40:57 — final old counts: 196 log lines, 101 snapshots (flood quantified). Running
+     fixed sampler, bounded 24 samples × 5s, natural activity only.                                                               Background Processes
+                                                                                                                                  ● Fixed sampler bounded window 24x5s
+     ⠙ Start background process: Fixed sampler bounded window 24x5s · $ bash /tmp/kilo/monitor_tmux2.sh                           bash /tmp/kilo/monitor_tmux2.sh
+                                                                                                                                  PID: 43211
+     ▣  Code · Auto Free
+
+  ┃                                                                                                                               Balance
+  ┃                                                                                                                               • Personal credits               $0.00
+  ┃
+  ┃  Code  · Auto Free Kilo Gateway                                                                                               /~
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   ■⬝⬝⬝⬝⬝⬝⬝  esc interrupt                                                                       116.2K (45%)  ctrl+p commands    • Kilo 7.8.27
+

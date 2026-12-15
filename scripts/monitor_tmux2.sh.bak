@@ -1,0 +1,31 @@
+#!/bin/bash
+# Supervisor sampler for tmux session 2 - Kilo CLI
+# Logs 1-line CSV per sample + periodic full snapshots on change.
+LOG="/tmp/kilo/tmux2-supervisor.log"
+SNAPDIR="/tmp/kilo/tmux2-snaps"
+mkdir -p "$SNAPDIR"
+echo "ts,dead,cmd,title,pane_pid,kilo_pid,kilo_stat,kilo_cpu,kilo_mem,kilo_etime,hash,lines,keywords" >> "$LOG"
+prev_hash=""
+while true; do
+  ts=$(date -Is)
+  info=$(tmux list-panes -t 2 -F '#{pane_dead}|#{pane_current_command}|#{pane_title}|#{pane_pid}' 2>/dev/null | head -n1)
+  if [ -z "$info" ]; then echo "$ts,SESSION_MISSING" >> "$LOG"; sleep 5; continue; fi
+  dead=$(echo "$info" | cut -d'|' -f1); cmd=$(echo "$info" | cut -d'|' -f2)
+  title=$(echo "$info" | cut -d'|' -f3 | tr ',' ';'); pane_pid=$(echo "$info" | cut -d'|' -f4)
+  kilo_pid=$(pgrep -P "$pane_pid" 2>/dev/null | head -n1)
+  [ -z "$kilo_pid" ] && kilo_pid=$(pgrep -f '/home/hamid/.kilo/bin/kilo' 2>/dev/null | head -n1)
+  kstat=""; kcpu=""; kmem=""; ket=""
+  if [ -n "$kilo_pid" ]; then
+    read -r kstat kcpu kmem ket < <(ps -o stat=,pcpu=,pmem=,etime= -p "$kilo_pid" 2>/dev/null)
+  fi
+  tmux capture-pane -t 2 -p > /tmp/kilo/.tmux2-cur 2>/dev/null
+  hash=$(sha256sum /tmp/kilo/.tmux2-cur 2>/dev/null | cut -c1-12)
+  lines=$(wc -l < /tmp/kilo/.tmux2-cur 2>/dev/null | tr -d ' ')
+  kw=$(tail -n 20 /tmp/kilo/.tmux2-cur 2>/dev/null | rg -io 'error|failed|blocked|waiting|approved|interrupt|paused|esc interrupt|Thought|Goal' | sort -u | tr '\n' '/' )
+  echo "$ts,$dead,$cmd,$title,$pane_pid,$kilo_pid,$kstat,$kcpu,$kmem,$ket,$hash,$lines,$kw" >> "$LOG"
+  if [ "$hash" != "$prev_hash" ]; then
+    cp /tmp/kilo/.tmux2-cur "$SNAPDIR/$(date +%Y%m%dT%H%M%S)-$hash.txt" 2>/dev/null
+    prev_hash="$hash"
+  fi
+  sleep 5
+done
