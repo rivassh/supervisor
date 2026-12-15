@@ -52,3 +52,10 @@ Nothing in the managed panes was approved, injected, or killed while preparing t
 - Repo sampler migration test (17:34:58–17:35:09): `scripts/monitor_tmux2.sh` with `TARGET=2` and local `LOG`/`SNAPDIR` env overrides — 6 samples, correct kilo PID 66000, clean STOP, runtime log/snaps correctly gitignored (repo stayed clean). Norm hash changed per sample because the pane was actively executing tools (contrast: static model-wait window at 16:41–16:43); `goal=1` flag is own-output pollution caveat, `tool_child` was the sampler's own shell.
 - Allowlist: `"tmux new-session *": "allow"` now present at `~/.config/kilo/kilo.jsonc:366` via the user's Allow-always approval during successor creation; no agent config edit was made. `tmux kill-session` still prompts.
 - Remaining user steps (exact): `tmux attach -t supervisor` → start Kilo there → confirm this handover → from successor shell `tmux kill-session -t 2`.
+
+## Continuation v2 — 2026-12-15 17:39–17:41 +03:30 (user: "continue" the user-action plan)
+
+- Tmux 2 context kept rising: **176.1K / 69%** at 17:39 (~15K tokens to the 75% rotation threshold) — rotation is now urgent, successor must be used next.
+- Sibling `0:0.0`: 49% / `Goal paused` at 17:39 — still paused, leave alone.
+- **Successor Kilo started by agent** in `supervisor:0.0` (`send-keys 'kilo'` in our own prepared pane only; no managed pane touched, no prompt injected, nothing approved): TUI loaded cleanly with **no trust prompt**, prompt `Ask anything...`, footer `~/tmux-supervisor:main` (git repo detected), Kilo 7.8.27, kilo PID 73670 under pane shell 67556. It is idle awaiting the user's first prompt.
+- Remaining user steps (reduced): `tmux attach -t supervisor` → in successor Kilo type the suggested first prompt from "Successor startup" above → confirm handover → exit successor Kilo to its shell and run `tmux kill-session -t 2`.
