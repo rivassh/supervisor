@@ -46,6 +46,9 @@
 - Prior pane history matters: tmux 2 scrollback showed two `mimo-safe mimo` runs (home-directory warning) and a `^C` interrupt before Kilo started — check `-S -200` scrollback at baseline, not just the visible screen.
 - Home-directory hazard: cwd `/home/hamid` = agent can read all personal files; Kilo warns on open, disables code indexing/LSP in home. Prefer a project subdir; flag home cwd in reports.
 - Sampler bug lesson (observed 16:27): using `|` as field delimiter broke when `pane_title` itself contains `| <task>` — fields shifted, log recorded a sibling session's kilo pid (16421 instead of 25441). Never use `|`/`,` unescaped in free-text fields.
+- Narrow-pane hazard (observed 2026-12-15 ~19:52Z): session-0 panes 0.1–0.4 at 15–16 cols wide render Kilo TUI garbled — `capture-pane` unreadable. Supervise via pane titles + child processes + `opencode.log` evidence; zoom/resize only with user confirmation (Safety gate).
+- Concurrent-supervisor hazard (observed 19:52:59Z): another session issued `tmux send-keys -t 0:0.1 …gitops.sh claim/commit/push…` while successor supervisor was rebaselining. Before any injection, check `~/.local/share/kilo/log/opencode.log` tail for recent `tmux send-keys` by other sessions — two supervisors ⇒ duplicate prompts/claims. Single owner per target, confirmed by user.
+- `Failed to execute statement` ERROR in opencode.log (071 + other supervisor, 19:53:07Z): processes stayed alive — transient DB error, not a crash diagnosis; corroborate with process/pane state before escalating.
 
 ## Observation protocol
 
