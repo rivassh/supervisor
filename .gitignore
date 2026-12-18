@@ -6,3 +6,5 @@
 !evidence/tmux2-supervisor-fixed.log
 .DS_Store
 __pycache__/
+.ki*
+*.png
