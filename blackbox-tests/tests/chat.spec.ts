@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { BASE_URL, API_V1 } from './helpers/base';
 
-test.describe('SIMA Blackbox Tests', () => {
-  test('SIMA root page loads', async ({ page }) => {
+test.describe('Chat Blackbox Tests', () => {
+  test('Root page loads', async ({ page }) => {
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await expect(page.locator('html')).toBeVisible({ timeout: 10000 });
   });
@@ -35,7 +35,7 @@ test.describe('SIMA Blackbox Tests', () => {
   });
 });
 
-test.describe('SIMA Chat API', () => {
+test.describe('Chat API', () => {
   test('POST /api/v1/chat/completions endpoint exists and enforces auth', async ({ request }) => {
     const response = await request.post(`${API_V1}/chat/completions`, {
       data: { model: 'youse', messages: [{ role: 'user', content: 'test trace_id' }] },

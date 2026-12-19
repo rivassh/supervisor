@@ -11,7 +11,7 @@ Usage:
 
 Examples:
   python3 recovery_cli.py init state/recovery
-  python3 recovery_cli.py recover state/recovery task-wbs-072 /home/hamid/multiagent3/projects/sima ses_replacement_b file_edit,git_operations,test_runner
+  python3 recovery_cli.py recover state/recovery task-001 /path/to/your/repo replacement-agent file_edit,git_operations,test_runner
 """
 
 from __future__ import annotations

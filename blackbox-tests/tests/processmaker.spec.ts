@@ -46,8 +46,8 @@ test.describe('WBS-074 ProcessMaker workflow integration (BLOCKED — no client 
     // Full case-start → task-form → complete flow is deferred.
   });
 
-  test('BASE_URL targets the Stage (http://10.1.14.95), not unreachable dev host', async () => {
-    expect(BASE_URL).toBe('http://10.1.14.95');
-    expect(BASE_URL).not.toContain('dev2.sima.adlr.ir');
+  test('BASE_URL does not point at unreachable dev host', async () => {
+    expect(BASE_URL).not.toContain('dev.example.invalid');
+    expect(BASE_URL).not.toContain('dev.example.invalid');
   });
 });

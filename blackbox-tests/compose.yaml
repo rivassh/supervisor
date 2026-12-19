@@ -5,7 +5,7 @@ services:
     volumes:
       - ./:/work
     environment:
-      - BASE_URL=${BASE_URL:-https://dev2.sima.adlr.ir}
+      - BASE_URL=${BASE_URL:-http://localhost:3000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     command: >

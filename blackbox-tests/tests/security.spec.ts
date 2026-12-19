@@ -89,9 +89,9 @@ test.describe('WBS-071 Security — auth bypass, XSS, CSRF, widget URL security'
     expect([401, 403]).toContain(res.status());
   });
 
-  test('stage root resolves to deployed SIMA (not dev host)', async ({ request }) => {
-    // Sanity: BASE_URL must point at the Stage, not the unreachable dev host.
-    expect(BASE_URL).toBe('http://10.1.14.95');
-    expect(BASE_URL).not.toContain('dev2.sima.adlr.ir');
+  test('BASE_URL does not point at unreachable dev host', async ({ request }) => {
+    // Sanity: BASE_URL must not point at an unreachable dev host.
+    expect(BASE_URL).not.toContain('dev.example.invalid');
+    expect(BASE_URL).not.toContain('dev.example.invalid');
   });
 });

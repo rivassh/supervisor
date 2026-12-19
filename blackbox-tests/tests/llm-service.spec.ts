@@ -19,8 +19,8 @@ test.describe('LLM service health and config (WBS-001, WBS-002)', () => {
     expect([200, 401, 403, 404, 422]).toContain(res.status());
   });
 
-  test('BASE_URL points at Stage, not unreachable dev host', async ({ request }) => {
-    expect(BASE_URL).toBe('http://10.1.14.95');
-    expect(BASE_URL).not.toContain('dev2.sima.adlr.ir');
+  test('BASE_URL does not point at unreachable dev host', async ({ request }) => {
+    expect(BASE_URL).not.toContain('dev.example.invalid');
+    expect(BASE_URL).not.toContain('dev.example.invalid');
   });
 });

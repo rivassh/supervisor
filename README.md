@@ -1,54 +1,70 @@
-# tmux-supervisor — Kilo CLI supervisor handover repo
+# tmux-supervisor — Kilo CLI Supervisor Handover & Agent Recovery
 
-Portable snapshot of the tmux 2 supervisor work (2026-12-15), kept as a git
-repository so it can migrate to another server. Read `HANDOVER.md` first,
-then `AGENTS.md` (supervisor/monitoring rules + rule-capture duty).
+Portable repo for multiagent supervision, agent failure recovery, and
+cross-provider handoff. Works with any Kilo CLI deployment.
 
 ## Contents
 
-- `AGENTS.md` — copy of master `/home/hamid/AGENTS.md` rules (132 lines; keep in sync)
+- `AGENTS.md` — supervisor/monitoring rules + rule-capture duty
 - `HANDOVER.md` — successor startup, artifact map, allowlist review, gated actions
-- `scripts/monitor_tmux2.sh` — fixed bounded sampler (per-field tmux queries,
-  validated kilo PID, normalised hash, `MAX_SAMPLES` clean STOP)
-- `scripts/monitor_tmux2.sh.bak` — buggy pre-fix version (rollback reference only; do not run)
-- `plans/1797339217761-tmux2-temporary-analysis-plan.md` — analysis + user-action plan
-- `evidence/` — fixed-window log (24 samples) + baseline/window snapshots
+- `packages/recovery/` — Agent Failure Recovery & Cross-Provider Handoff:
+  - `adapter.py` — Provider adapter contract + capability model
+  - `checkpoint.py` — Durable, append-only, immutable task checkpoints
+  - `failure.py` — Failure detection (crash/timeout/quota/provider-error/interrupt)
+  - `lease.py` — Concurrency lease for task branches
+  - `recovery.py` — Recovery manager (inspect tree, compare HEAD, resume)
+  - `handoff.py` — Handoff/reassignment workflow
+  - `tmux_discovery.py` — Manual tmux agent discovery adapter
+  - `recovery_cli.py` — CLI entrypoint
+- `gate_qa_tests.py` — 15-test Multiagent Verification Gate QA suite
+- `tests/test_recovery.py` — 11 automated recovery tests (all 8 scenarios)
+- `blackbox-tests/` — Example Playwright blackbox tests (generic template)
+- `docs/adr/004-agent-recovery-cross-provider-handoff.md` — ADR-004 architecture
+- `.env.example` — Environment configuration template
 
-Not migrated (recreate on new server): tmux sessions themselves, Kilo
-session DB/logs under `~/.local/share/kilo/`, old flood snapshots
-(`/tmp/kilo/tmux2-snaps/`, 101 files), and anything outside this repo.
-
-## Migrate to another server
-
-```bash
-git clone <this-repo-url-or-path> tmux-supervisor
-cd tmux-supervisor
-tmux new-session -d -s supervisor -c "$PWD"
-tmux attach -t supervisor
-# start Kilo here — trust only this directory, then prompt:
-# "Continue tmux 2 supervisor work. Read HANDOVER.md and AGENTS.md here first;
-#  re-baseline read-only; report before any intervention."
-```
-
-Requires on the new server: `git`, `tmux`, Kilo CLI, and permission to run
-the read-only commands in `~/.config/kilo/kilo.jsonc` (see HANDOVER.md
-allowlist review; supervisor patterns such as `tmux capture-pane *` are
-already allowed there on the original server).
-
-## Bounded monitor run (only on explicit confirmation)
+## Quick Start
 
 ```bash
-TARGET=2 LOG="$PWD/tmux2-supervisor-fixed.log" SNAPDIR="$PWD/snaps-fixed" \
-  MAX_SAMPLES=24 INTERVAL=5 bash scripts/monitor_tmux2.sh
+# 1. Clone
+git clone https://github.com/rivassh/supervisor.git
+cd supervisor
+
+# 2. Configure environment (copy and edit)
+cp .env.example .env
+# Edit .env to set TASKS_FILE, BLACKBOX_DIR, STAGE_URL for your project
+
+# 3. Source environment
+set -a && . .env && set +a
+
+# 4. Run gate tests
+python3 gate_qa_tests.py
+
+# 5. Run recovery tests
+python3 tests/test_recovery.py
+
+# 6. Run tmux agent discovery (if you have tmux panes with agents)
+export AGENT_DISCOVERY_MODE=manual
+export AGENT_TMUX_TARGETS="1:0.1,1:0.2,1:0.3"
+python3 -c "
+from packages.recovery.tmux_discovery import ManualTmuxDiscoveryAdapter
+print(ManualTmuxDiscoveryAdapter().report())
+"
 ```
 
-`TARGET` is the tmux session to supervise (name or number; re-derive kilo
-PID per sample — PIDs change across restarts). Default log/snap paths in
-the script point at `/tmp/kilo/...` on the original server; override with
-the env vars above on a new server.
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TASKS_FILE` | `<repo>/state/tasks.json` | Path to your task state JSON |
+| `BLACKBOX_DIR` | `<repo>/blackbox-tests` | Path to blackbox test directory |
+| `MULTIAGENT_DIR` | `<repo>` | Path to your multiagent project root |
+| `STAGE_URL` | `http://localhost:3000` | Stage/deployment URL for gate tests |
+| `BASE_URL` | `http://localhost:3000` | Base URL for blackbox tests |
+| `AGENT_DISCOVERY_MODE` | — | Set to `manual` to enable tmux discovery |
+| `AGENT_TMUX_TARGETS` | — | Comma-separated tmux pane targets |
 
 ## Safety
 
 Read-only by default for supervisor agents. No `send-keys`, permission
 approval, kill/restart, or prompt injection into managed panes without
-explicit user confirmation of the exact action (see `AGENTS.md`).
+explicit user confirmation (see `AGENTS.md`).

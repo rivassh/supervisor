@@ -141,8 +141,8 @@ test.describe('WBS-027..035 Interview lifecycle — assessments, scheduling, eva
     }
   });
 
-  test('Stage URL points at deployed Stage, not dev host', async () => {
-    expect(BASE_URL).toBe('http://10.1.14.95');
-    expect(BASE_URL).not.toContain('dev2.sima.adlr.ir');
+  test('BASE_URL does not point at unreachable dev host', async () => {
+    expect(BASE_URL).not.toContain('dev.example.invalid');
+    expect(BASE_URL).not.toContain('dev.example.invalid');
   });
 });

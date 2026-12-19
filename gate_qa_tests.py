@@ -7,10 +7,11 @@ Verification Gate REJECTS invalid evidence and ACCEPTS valid evidence.
 
 Written in Python 3 because no Node.js runtime is available in this
 sandbox (`which node` returns nothing). The script reads
-state/sima/tasks.json, validates evidence fields against the gate rules
-defined in runner_workflow.js / kanban_transitions.js / verify_*.js, and
-simulates gate decisions. Real shell commands are executed where possible
-and their real exit codes are reported.
+the tasks file (default: `<repo>/state/tasks.json`), validates evidence
+fields against the gate rules defined in runner_workflow.js /
+kanban_transitions.js / verify_*.js, and simulates gate decisions.
+Real shell commands are executed where possible and their real exit
+codes are reported.
 
 Gate logic (from the fixed gate files):
   - QA_PASSED requires qa_evidence with exitCode=0, valid hash, valid commit
@@ -29,15 +30,16 @@ import hashlib
 import subprocess
 from datetime import datetime, timezone
 
-TASKS_FILE = os.environ.get("TASKS_FILE", "/home/hamid/multiagent/state/sima/tasks.json")
-BLACKBOX_DIR = os.environ.get("BLACKBOX_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sima-blackbox-tests"))
+REPO_ROOT = os.environ.get("REPO_ROOT", os.path.dirname(os.path.abspath(__file__)))
+TASKS_FILE = os.environ.get("TASKS_FILE", os.path.join(REPO_ROOT, "state", "tasks.json"))
+BLACKBOX_DIR = os.environ.get("BLACKBOX_DIR", os.path.join(REPO_ROOT, "blackbox-tests"))
 MAPPING_FILE = os.path.join(BLACKBOX_DIR, "WBS_TO_BLACKBOX_MAPPING.md")
 LAST_RUN_FILE = os.path.join(BLACKBOX_DIR, "test-results", ".last-run.json")
 ENV_FILE = os.path.join(BLACKBOX_DIR, ".env")
 
 MULTIAGENT_DIR = os.environ.get("MULTIAGENT_DIR", os.path.dirname(os.path.dirname(os.path.dirname(TASKS_FILE))))
-STAGE_URL = "http://10.1.14.95"
-WRONG_HOST = "dev2.sima.adlr.ir"  # unreachable dev host that must NOT be used
+STAGE_URL = os.environ.get("STAGE_URL", "http://localhost:3000")
+WRONG_HOST = "dev.example.invalid"  # unreachable dev host that must NOT be used
 
 PASS = "PASS"
 BLOCK = "BLOCK"
@@ -279,7 +281,7 @@ def base_pack(task, rep):
         "deployed_commit": "9857db9",
         "stage_evidence_url": STAGE_URL,
         "stage_evidence_commit": "9857db9",
-        "stage_evidence": "Stage verification passed on http://10.1.14.95.",
+        "stage_evidence": f"Stage verification passed on {STAGE_URL}.",
         "stage_verified_at": now_iso(),
         "qa_evidence": {
             "taskId": task["id"],
@@ -340,13 +342,13 @@ def run_tests(tasks, rep, mapping_ids):
     wbs_done = next((t for t in tasks if t["id"].startswith("task-wbs-") and t["status"] == "DONE"), None)
 
     # --- NEGATIVE TEST 1: Missing or incorrect BASE_URL ---
-    ev = base_pack(done_task, rep); ev["base_url"] = "http://dev2.sima.adlr.ir"
+    ev = base_pack(done_task, rep); ev["base_url"] = "http://dev.example.invalid"
     dec, why = gate_decide(done_task, ev, cfg)
     add_test("T1 Missing or incorrect BASE_URL", BLOCK, dec,
              "base_url=%s -> %s" % (ev["base_url"], "; ".join(why)))
 
     # --- NEGATIVE TEST 2: Wrong Stage or deployed commit ---
-    ev = base_pack(done_task, rep); ev["stage_evidence_url"] = "http://dev2.sima.adlr.ir"
+    ev = base_pack(done_task, rep); ev["stage_evidence_url"] = "http://dev.example.invalid"
     dec, why = gate_decide(done_task, ev, cfg)
     add_test("T2 Wrong Stage or deployed commit (evidence URL/commit != Stage)", BLOCK, dec,
              "stage_evidence_url=%s -> %s" % (ev["stage_evidence_url"], "; ".join(why)))
@@ -391,10 +393,10 @@ def run_tests(tasks, rep, mapping_ids):
 
     # --- NEGATIVE TEST 9: Skipped required scenarios ---
     ev = base_pack(done_task, rep)
-    ev["required_scenarios"] = ["SIMA Chat API POST /api/v1/chat/completions"]
+    ev["required_scenarios"] = ["Chat API POST /api/v1/chat/completions"]
     ev["blackbox_report"] = dict(rep, scenarios=[
-        {"name": "SIMA root page loads", "status": "passed", "url": STAGE_URL},
-        {"name": "SIMA Chat API POST /api/v1/chat/completions", "status": "skipped", "url": STAGE_URL},
+        {"name": "Root page loads", "status": "passed", "url": STAGE_URL},
+        {"name": "Chat API POST /api/v1/chat/completions", "status": "skipped", "url": STAGE_URL},
     ])
     dec, why = gate_decide(done_task, ev, cfg)
     add_test("T9 Skipped required scenarios (required WBS scenario skipped in report)", BLOCK, dec,
@@ -450,7 +452,7 @@ def run_tests(tasks, rep, mapping_ids):
         "exitCode": 0, "url": STAGE_URL, "status": "passed",
         "reportMtime": file_mtime(LAST_RUN_FILE),
         "scenarios": [
-            {"name": "SIMA root page loads", "status": "passed", "url": STAGE_URL},
+            {"name": "Root page loads", "status": "passed", "url": STAGE_URL},
             {"name": "Chat page loads", "status": "passed", "url": STAGE_URL},
             {"name": "ATS job-posts create", "status": "passed", "url": STAGE_URL},
             {"name": "Interview schedule", "status": "passed", "url": STAGE_URL},
@@ -485,24 +487,24 @@ def real_task_failures(tasks, rep, mapping_ids):
         qa_rec = t.get("qa_recommendation")
         sv_at = t.get("stage_verified_at")
 
-        # T1: evidence references wrong/unreachable host (dev2.sima.adlr.ir)
+        # T1: evidence references wrong/unreachable host
         if WRONG_HOST in blob:
             failures[1].append(t["id"])
-        # T2: stage evidence present but not tied to the 10.1.14.95 Stage URL
-        if sev and STAGE_URL.split("//")[1].split("/")[0] not in sev:
+        # T2: stage evidence present but not tied to the Stage URL
+        if sev and STAGE_URL not in sev:
             failures[2].append(t["id"])
         # T3: blackbox repo exists in reality -> no real task fails this rule
         # T4: WBS task with no mapping entry
         if t["id"].startswith("task-wbs-") and t["id"] not in mapping_ids:
             failures[4].append(t["id"])
         # T5: blackbox report has failures and task stage_evidence cites the blackbox run
-        if rep.get("failed", 0) > 0 and "Blackbox (Playwright) vs http://10.1.14.95" in sev:
+        if rep.get("failed", 0) > 0 and f"Blackbox (Playwright) vs {STAGE_URL}" in sev:
             failures[5].append(t["id"])
         # T6: missing or deferred/stale stage verification
         if (not sv_at) or "Deferred" in sev or "deferred" in sev.lower():
             failures[6].append(t["id"])
         # T7: stage evidence ties to a different host/commit (wrong URL/commit tie)
-        if sev and ("10.1.170.43" in sev or WRONG_HOST in sev or "sima-dev" in sev):
+        if sev and ("10.1.170.43" in sev or WRONG_HOST in sev):
             failures[7].append(t["id"])
         # T8: no real report shows 0 executed tests
         # T9: cannot be determined statically from JSON (scenario-based)
@@ -589,7 +591,7 @@ def main():
     failures = real_task_failures(tasks, rep, mapping_ids)
     labels = {
         1: "T1 Missing/incorrect BASE_URL",
-        2: "T2 Wrong Stage/commit (evidence not tied to 10.1.14.95)",
+        2: "T2 Wrong Stage/commit (evidence not tied to Stage URL)",
         3: "T3 Missing blackbox repository",
         4: "T4 Missing WBS-to-test mapping entry",
         5: "T5 Nonzero blackbox exit code / report failures",
