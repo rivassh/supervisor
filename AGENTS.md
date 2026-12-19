@@ -128,8 +128,17 @@
 
 ## Maintaining this file
 
-- Location: `AGENTS.md` in current working dir ("here") unless user names a project path.
+- Location: `AGENTS.md` in current working dir ("here") unless user names another project path.
 - Check existence/content first; preserve existing rules; extend by heading; dedupe on each addition.
 - Date-stamp foundations from dated observations; revise when Kilo/tmux behaviour changes (new dialogs, title formats, indicators).
 - Record sampler/monitor bugs as lessons here (e.g. delimiter collision) so the next supervisor does not repeat them.
 - Keep entries as short bullet fragments under clear headings; no long prose paragraphs.
+
+## Mandatory delegation — tmux agent discovery (2026-12-19)
+
+- Before executing any task across tmux targets `1:0.1`–`1:0.5`, run `ManualTmuxDiscoveryAdapter.discover()` and confirm pane state (idle / active / waiting_approval / unavailable).
+- Assign work only to idle, available panes. Never interrupt active or waiting_approval panes.
+- Record every assignment on the shared board (`board_post`) with target, task ID, and timestamp.
+- Never assume completion; verify via gate tests + git diff + WBS matrix before marking done.
+- If no pane is available, the coordinator may execute the task directly after posting `ASK` to ALL and receiving no delegate response.
+- Keep discovery config temporary and isolated behind `ManualTmuxDiscoveryAdapter`; automatic discovery can replace it later without changing orchestration logic.

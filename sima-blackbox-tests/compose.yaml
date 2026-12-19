@@ -1,0 +1,12 @@
+services:
+  tester:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    working_dir: /work
+    volumes:
+      - ./:/work
+    environment:
+      - BASE_URL=${BASE_URL:-https://dev2.sima.adlr.ir}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "npm ci && npx playwright test"
